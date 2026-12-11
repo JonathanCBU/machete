@@ -1,5 +1,9 @@
 # binaries
 bin/**
+build/**
 
 # terraform
 *tfstate*
+
+# system artifacts
+.DS_Store
