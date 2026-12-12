@@ -1,10 +1,9 @@
-CC ?= cc
+CC ?= clang
 CFLAGS ?= -std=c11 -Wall -Wextra -Wpedantic -O2
-CPPFLAGS += -Iinclude
 
 SRC_DIR := src
 BUILD_DIR := build
-TARGET := $(BUILD_DIR)/hello
+TARGET := $(BUILD_DIR)/exec
 
 SRCS := $(wildcard $(SRC_DIR)/*.c)
 OBJS := $(SRCS:$(SRC_DIR)/%.c=$(BUILD_DIR)/%.o)
@@ -18,7 +17,7 @@ $(TARGET): $(OBJS)
 	$(CC) $(LDFLAGS) $^ -o $@
 
 $(BUILD_DIR)/%.o: $(SRC_DIR)/%.c | $(BUILD_DIR)
-	$(CC) $(CPPFLAGS) $(CFLAGS) -MMD -MP -c $< -o $@
+	$(CC) $(CFLAGS) -MMD -MP -c $< -o $@
 
 $(BUILD_DIR):
 	mkdir -p $@

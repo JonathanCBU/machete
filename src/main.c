@@ -1,10 +1,13 @@
-#include <stdlib.h>
-
-#include "console_write.h"
+#include <stdio.h>
 
 int main(void) {
-  if (console_write("Hello") != 0) {
-    return EXIT_FAILURE;
-  }
-  return EXIT_SUCCESS;
+  FILE *fp;
+  int c;
+
+  fp = fopen("hello.txt", "r");
+
+  while ((c = fgetc(fp)) != EOF)
+    printf("%c", c);
+
+  fclose(fp);
 }
