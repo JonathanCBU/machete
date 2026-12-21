@@ -1,31 +1,38 @@
-CC ?= clang
-CFLAGS ?= -std=c11 -Wall -Wextra -Wpedantic -O2
+CC := clang
+TARGET := build/app
 
 SRC_DIR := src
+INC_DIR := include
 BUILD_DIR := build
-TARGET := $(BUILD_DIR)/exec
 
-SRCS := $(wildcard $(SRC_DIR)/*.c)
-OBJS := $(SRCS:$(SRC_DIR)/%.c=$(BUILD_DIR)/%.o)
-DEPS := $(OBJS:.o=.d)
+CFLAGS := -std=c17 -O2 -Wall -Wextra -Werror -I$(INC_DIR)
+DEPFLAGS := -MMD -MP
+LDFLAGS :=
+LDLIBS :=
 
-.PHONY: all run clean
+SRCS := $(shell find $(SRC_DIR) -type f -name '*.c')
+OBJS := $(patsubst $(SRC_DIR)/%.c,$(BUILD_DIR)/%.o,$(SRCS))
+DEPS     := $(OBJS:.o=.d)
+JSONS    := $(OBJS:.o=.o.json)
 
-all: $(TARGET)
+.PHONY: all clean run
+
+all: $(TARGET) compile_commands.json
 
 $(TARGET): $(OBJS)
-	$(CC) $(LDFLAGS) $^ -o $@
+	$(CC) $(LDFLAGS) $^ $(LDLIBS) -o $@
 
-$(BUILD_DIR)/%.o: $(SRC_DIR)/%.c | $(BUILD_DIR)
-	$(CC) $(CFLAGS) -MMD -MP -c $< -o $@
+$(BUILD_DIR)/%.o: $(SRC_DIR)/%.c Makefile
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) $(DEPFLAGS) -MJ $@.json -c $< -o $@
 
-$(BUILD_DIR):
-	mkdir -p $@
+compile_commands.json: $(OBJS)
+	@{ echo '['; cat $(JSONS) | sed -e 's/"-Xclang", "[^"]*", //g' -e '$$ s/,$$//'; echo ']'; } > $@
+
+-include $(DEPS)
 
 run: $(TARGET)
 	./$(TARGET)
 
 clean:
-	rm -rf $(BUILD_DIR)
-
--include $(DEPS)
+	rm -rf $(BUILD_DIR) compile_commands.json
